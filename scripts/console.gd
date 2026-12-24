@@ -143,7 +143,7 @@ func execute(string: String) -> void:
 	self.print("[color=GRAY]> " + string + "[/color]")
 
 	if not has_command(args[0]):
-		return self.error("Command '%s' not found." % string)
+		return self.error("Command '%s' not found." % args[0])
 
 	var cmd: Dictionary = _commands[args[0]]
 	if not is_instance_id_valid(cmd.object_id):
