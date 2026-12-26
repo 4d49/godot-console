@@ -98,9 +98,42 @@ func validate_argument_count(args: PackedStringArray, cmd: Dictionary) -> bool:
 
 	return true
 
+
+## Split a command line into arguments. Spaces separate tokens; text wrapped
+## in "..." or '...' is kept as a single argument with quotes removed.
+## An unterminated quote swallows the rest of the line.
+static func parse_args(line: String) -> PackedStringArray:
+	var args: PackedStringArray
+	var token: String
+	var quote: String
+	var has_token: bool = false
+
+	for c: String in line:
+		if quote:
+			if c == quote:
+				quote = ""
+			else:
+				token += c
+		elif c == "'" or c == "\"":
+			quote = c
+			has_token = true
+		elif c == " ":
+			if has_token:
+				args.push_back(token)
+				token = ""
+				has_token = false
+		else:
+			token += c
+			has_token = true
+
+	if has_token:
+		args.push_back(token)
+
+	return args
+
 ## Execute command. First word must be a command name, other is arguments.
 func execute(string: String) -> void:
-	var args: PackedStringArray = string.split(" ", false)
+	var args: PackedStringArray = parse_args(string)
 	if args.is_empty():
 		return
 
@@ -110,7 +143,7 @@ func execute(string: String) -> void:
 	self.print("[color=GRAY]> " + string + "[/color]")
 
 	if not has_command(args[0]):
-		return self.error("Command '%s' not found." % string)
+		return self.error("Command '%s' not found." % args[0])
 
 	var cmd: Dictionary = _commands[args[0]]
 	if not is_instance_id_valid(cmd.object_id):

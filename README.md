@@ -11,6 +11,7 @@ Simple in-game console for Godot 4.x.
 - Command history navigation (Up/Down keys)
 - Tab-based command autocompletion
 - Argument type conversion for static typing
+- Quoted arguments for values containing spaces
 - Built-in `clear` and `help` commands
 - C# support via bindings
 - Rich text formatting support
@@ -59,6 +60,18 @@ Arguments are passed as raw strings:
 func teleport(x, y):
     position = Vector2(x.to_float(), y.to_float())
 ```
+
+### Quoted Arguments
+
+Arguments containing spaces can be wrapped in double or single quotes; the
+quotes are removed before the argument is passed to the command:
+
+```
+say "hello world"
+say 'hello world'
+```
+
+An unterminated quote swallows the rest of the line.
 
 ### Returning Results
 Return a String to display results in console:
